@@ -1,0 +1,105 @@
+{% block container %}
+{% import "_macros.html" as macros %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/estilosP.css') }}">
+
+{% with messages = get_flashed_messages() %}
+  {% if messages %}
+    {% for msg in messages %}
+      <div class="flash-msg">{{ msg }}</div>
+    {% endfor %}
+  {% endif %}
+{% endwith %}
+
+<div class="contenedor">
+    <form class="form-cliente" method="POST" id="form-principal">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+        <div class="fila-cliente">
+            <div>{{ macros.campoNuevo(field=form.nombre, placeholder="Nombre") }}</div>
+            <div>{{ macros.campoNuevo(field=form.direccion, placeholder="Dirección") }}</div>
+            <div>{{ macros.campoNuevo(field=form.telefono, placeholder="Teléfono") }}</div>
+            <div>{{ macros.campoNuevo(field=form.fecha, placeholder="Fecha") }}</div>
+        </div>
+        <div class="fila-pizza">
+            <div class="grupo-pizza">
+                <label class="grupo-titulo">Tamaño Pizza</label>
+                <div class="radio-group">
+                    {% for subfield in form_detalle.tamanio %}
+                        <label>{{ subfield }} {{ subfield.label.text }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="grupo-pizza">
+                <label class="grupo-titulo">Ingredientes</label>
+                <div class="check-group">
+                    {% for subfield in form_detalle.ingredientes %}
+                        <label>{{ subfield }} {{ subfield.label.text }}</label>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="grupo-pizza">
+                {{ macros.campoNuevo(field=form_detalle.num_pizzas) }}
+            </div>
+            <div class="grupo-pizza" style="align-self: flex-end;">
+                <button type="submit" formaction="{{ url_for('agregar') }}" class="btn-agregar">Agregar</button>
+            </div>
+        </div>
+    </form>
+
+    <div class="fila-inferior">
+        <div class="tabla-detalle">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tamaño</th>
+                        <th>Ingredientes</th>
+                        <th>Num. Pizzas</th>
+                        <th>SubTotal</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if session_detalle %}
+                        {% for item in session_detalle %}
+                        <tr>
+                            <td>{{ item.tamanio }}</td>
+                            <td>{{ item.ingredientes }}</td>
+                            <td>{{ item.num_pizzas }}</td>
+                            <td>${{ item.subtotal }}</td>
+                            <td>
+                                <a href="{{ url_for('quitar', id=item.id) }}" class="btn-quitar">Quitar</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align:center; color:#aaa; padding: 12px;">Sin pizzas agregadas</td>
+                        </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+            {% if session_detalle %}
+            <div style="text-align: right; margin-top: 10px;">
+                <button type="submit" form="form-principal" formaction="{{ url_for('terminar') }}" class="btn-agregar">
+                    Terminar Pedido
+                </button>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="ventas-dia">
+            <label class="grupo-titulo">Ventas del dia</label>
+            <!-- selector para filtrar por fecha -->
+            <form method="GET" action="{{ url_for('index') }}">
+                <input type="date" name="fecha_filtro" value="{{ fecha_filtro }}">
+                <button type="submit">Buscar</button>
+            </form>
+            
+            {% for v in ventas %}
+                <p>{{ v[0] }} &nbsp; total &nbsp; ${{ v[1] }}</p>
+            {% endfor %}
+            <hr>
+            <p><strong>Ventas totales del dia: ${{ total_dia }}</strong></p>
+        </div>
+    </div>
+</div>
+{% endblock %}
